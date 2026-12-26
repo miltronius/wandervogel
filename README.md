@@ -38,6 +38,16 @@ it into the browser bundle. The browser only ever talks to this app's own
 Both share the same logic (`api/_lib/orsProxy.ts`), so there's one place to
 change if the routing engine or profile ever changes.
 
+#### Abuse protection
+
+The proxy only forwards validated input: 2–50 waypoints in or near
+Switzerland and one of two profiles. In production, `api/_lib/guard.ts` also
+rejects cross-origin requests and allows 30 requests per minute and IP.
+
+That counter is kept per serverless instance and the `Origin` header can be
+forged outside a browser, so for a hard limit add a rate-limit rule for
+`/api/route` in Vercel (Project → Firewall).
+
 ### Enriching the curated hikes with real trail data
 
 `scripts/enrich-hikes.mjs` re-routes the 9 curated hikes in
