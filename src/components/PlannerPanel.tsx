@@ -23,9 +23,11 @@ interface PlannerPanelProps {
   onClearWaypoints: () => void;
   onHoverElevationPoint: (point: ElevationPoint | null) => void;
   savedPlans: PlannedHike[];
-  onSavePlan: (plan: PlannedHike) => void;
+  /** returns false if the plan could not be stored */
+  onSavePlan: (plan: PlannedHike) => boolean;
   onLoadPlan: (plan: PlannedHike) => void;
-  onDeletePlan: (id: string) => void;
+  /** returns false if the change could not be stored */
+  onDeletePlan: (id: string) => boolean;
 }
 
 function nextSaturday(): string {
@@ -69,11 +71,12 @@ export default function PlannerPanel({
   const [name, setName] = useState("");
   const [date, setDate] = useState(nextSaturday());
   const [notes, setNotes] = useState("");
+  const [storageError, setStorageError] = useState<string | null>(null);
 
   const canSave = waypoints.length >= 2 && stats && geometry.length > 0;
 
   const handleSave = () => {
-    if (!canSave || !stats) return;
+    if (!canSave || loading) return;
     const plan: PlannedHike = {
       id: crypto.randomUUID(),
       name: name.trim() || `Tour vom ${date}`,
@@ -85,9 +88,23 @@ export default function PlannerPanel({
       elevationProfile,
       createdAt: new Date().toISOString(),
     };
-    onSavePlan(plan);
+    if (!onSavePlan(plan)) {
+      setStorageError(
+        "Speichern nicht möglich: Der Browserspeicher ist voll oder blockiert. Lösche alte Pläne oder exportiere die Route als GPX.",
+      );
+      return;
+    }
+    setStorageError(null);
     setName("");
     setNotes("");
+  };
+
+  const handleDelete = (id: string) => {
+    setStorageError(
+      onDeletePlan(id)
+        ? null
+        : "Löschen nicht möglich: Der Browserspeicher ist blockiert.",
+    );
   };
 
   const handleExportGpx = () => {
@@ -262,8 +279,9 @@ export default function PlannerPanel({
           />
           <div className="flex gap-2">
             <button
-              className="flex-1 rounded-[10px] bg-marker p-[10px] text-[13px] font-semibold text-[#1a1500] hover:brightness-110"
+              className="flex-1 rounded-[10px] bg-marker p-[10px] text-[13px] font-semibold text-[#1a1500] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               onClick={handleSave}
+              disabled={loading}
             >
               Speichern
             </button>
@@ -281,6 +299,11 @@ export default function PlannerPanel({
         <div className="mb-2 font-mono text-[9.5px] uppercase tracking-[.18em] text-muted-2">
           Meine Pläne
         </div>
+        {storageError && (
+          <div role="alert" className="mb-2 text-[12px] text-[#ff7b72]">
+            {storageError}
+          </div>
+        )}
         {savedPlans.length === 0 ? (
           <div className="text-[12px] text-muted-2">
             Noch keine gespeicherten Touren.
@@ -305,7 +328,7 @@ export default function PlannerPanel({
                   </div>
                   <button
                     className="text-muted-2 hover:text-blaze"
-                    onClick={() => onDeletePlan(plan.id)}
+                    onClick={() => handleDelete(plan.id)}
                   >
                     ✕
                   </button>

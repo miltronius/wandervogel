@@ -9,7 +9,7 @@ import type {
   PlannerWaypoint,
 } from "../types";
 import { POI_CFG } from "../data/hikes";
-import { nearestSegmentInsertIndex } from "../lib/routing";
+import { insertIndexOnRoute } from "../lib/routing";
 
 type Mode = "discover" | "plan";
 
@@ -329,26 +329,30 @@ export default function MapView({
     if (!map || mode !== "plan") return;
 
     const handleClick = (e: L.LeafletMouseEvent) => {
-      if (waypoints.length >= 2) {
+      // Hit-test against the drawn, trail-snapped line, which can run far
+      // away from the straight line between two waypoints.
+      if (waypoints.length >= 2 && routeGeometry.length >= 2) {
         const clickPx = map.latLngToContainerPoint(e.latlng);
+        const routePx = routeGeometry.map((p) => map.latLngToContainerPoint(p));
         let nearest = Infinity;
-        for (let i = 0; i < waypoints.length - 1; i++) {
-          const a = map.latLngToContainerPoint(
-            L.latLng(waypoints[i].lat, waypoints[i].lng),
+        let segmentIndex = 0;
+        for (let i = 0; i < routePx.length - 1; i++) {
+          const dist = pixelPointToSegmentDistance(
+            clickPx,
+            routePx[i],
+            routePx[i + 1],
           );
-          const b = map.latLngToContainerPoint(
-            L.latLng(waypoints[i + 1].lat, waypoints[i + 1].lng),
-          );
-          nearest = Math.min(
-            nearest,
-            pixelPointToSegmentDistance(clickPx, a, b),
-          );
+          if (dist < nearest) {
+            nearest = dist;
+            segmentIndex = i;
+          }
         }
         if (nearest < INSERT_TOLERANCE_PX) {
-          const index = nearestSegmentInsertIndex(waypoints, {
-            lat: e.latlng.lat,
-            lng: e.latlng.lng,
-          });
+          const index = insertIndexOnRoute(
+            waypoints,
+            routeGeometry,
+            segmentIndex,
+          );
           onInsertWaypoint(index, { lat: e.latlng.lat, lng: e.latlng.lng });
           return;
         }
@@ -360,7 +364,7 @@ export default function MapView({
     return () => {
       map.off("click", handleClick);
     };
-  }, [mode, waypoints, onAddWaypoint, onInsertWaypoint]);
+  }, [mode, waypoints, routeGeometry, onAddWaypoint, onInsertWaypoint]);
 
   // planner: render waypoint markers
   useEffect(() => {

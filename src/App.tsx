@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HIKES } from "./data/hikes";
 import { passesFilters } from "./lib/filters";
 import { fetchHikingRoute, RoutingError, type RouteProfile } from "./lib/routing";
@@ -52,6 +52,9 @@ export default function App() {
   const [routingError, setRoutingError] = useState<string | null>(null);
   const [hoverElevationPoint, setHoverElevationPoint] = useState<ElevationPoint | null>(null);
   const [flyToRouteSignal, setFlyToRouteSignal] = useState(0);
+  // waypoints of the last loaded plan: its stored route is shown as is, and
+  // only re-routed once the user changes a waypoint (which creates a new array)
+  const loadedWaypointsRef = useRef<PlannerWaypoint[] | null>(null);
 
   const activeRoute = routeOptions[activeRouteIndex] ?? null;
   const geometry = activeRoute?.geometry ?? [];
@@ -81,21 +84,30 @@ export default function App() {
 
   // debounced re-routing whenever the waypoint sequence changes
   useEffect(() => {
+    if (waypoints === loadedWaypointsRef.current) {
+      setRoutingLoading(false);
+      return;
+    }
     if (waypoints.length < 2) {
       setRouteOptions([]);
       setActiveRouteIndex(0);
       setRoutingError(null);
+      setRoutingLoading(false);
       return;
     }
+    // Set before the debounce: from here on the shown route is outdated.
+    setRoutingLoading(true);
+    setRoutingError(null);
+    const controller = new AbortController();
+    const { signal } = controller;
     const handle = setTimeout(async () => {
-      setRoutingLoading(true);
-      setRoutingError(null);
       try {
         // Alternative-route comparison (e.g. trail-preferring vs direct) only
         // makes sense for a plain start->end request — ORS has no concept of
         // "alternatives" once via-points are involved.
         const profiles: RouteProfile[] = waypoints.length === 2 ? ["foot-hiking", "foot-walking"] : ["foot-hiking"];
-        const results = await Promise.allSettled(profiles.map((p) => fetchHikingRoute(waypoints, p)));
+        const results = await Promise.allSettled(profiles.map((p) => fetchHikingRoute(waypoints, p, signal)));
+        if (signal.aborted) return; // waypoints changed meanwhile
 
         const options: RouteOption[] = [];
         results.forEach((r, i) => {
@@ -138,17 +150,21 @@ export default function App() {
         setRouteOptions(deduped);
         setActiveRouteIndex(0);
       } catch {
+        if (signal.aborted) return;
         setRoutingError("Route konnte nicht berechnet werden.");
         setRouteOptions([]);
       } finally {
-        setRoutingLoading(false);
+        if (!signal.aborted) setRoutingLoading(false);
       }
     }, 600);
-    return () => clearTimeout(handle);
+    return () => {
+      clearTimeout(handle);
+      controller.abort();
+    };
   }, [waypoints]);
 
-  const onSavePlan = useCallback((plan: PlannedHike) => savePlan(plan), [savePlan]);
   const onLoadPlan = useCallback((plan: PlannedHike) => {
+    loadedWaypointsRef.current = plan.waypoints;
     setWaypoints(plan.waypoints);
     setRouteOptions([
       {
@@ -191,7 +207,7 @@ export default function App() {
           onClearWaypoints,
           onHoverElevationPoint: setHoverElevationPoint,
           savedPlans: plans,
-          onSavePlan,
+          onSavePlan: savePlan,
           onLoadPlan,
           onDeletePlan: removePlan,
         }}
