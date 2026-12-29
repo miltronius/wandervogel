@@ -44,6 +44,7 @@ function haversineM(a: LatLng, b: LatLng): number {
 export async function fetchHikingRoute(
   waypoints: LatLng[],
   profile: RouteProfile = "foot-hiking",
+  signal?: AbortSignal,
 ): Promise<RoutingResult> {
   if (waypoints.length < 2) {
     throw new RoutingError("Mindestens zwei Wegpunkte nötig.");
@@ -59,6 +60,7 @@ export async function fetchHikingRoute(
         coordinates: waypoints.map((w) => [w.lng, w.lat]),
         elevation: true,
       }),
+      signal,
     });
   } catch (err) {
     throw new RoutingError("Routing-Anfrage fehlgeschlagen (Netzwerk).", err);
@@ -118,28 +120,28 @@ function computeGain(profile: ElevationPoint[]): { ascent: number; descent: numb
   return { ascent, descent };
 }
 
-/** Finds the route segment (by start index) nearest to a clicked point, for inserting a via-waypoint "in between". */
-export function nearestSegmentInsertIndex(waypoints: LatLng[], click: LatLng): number {
-  let bestIndex = waypoints.length - 1;
-  let bestDist = Infinity;
-  for (let i = 0; i < waypoints.length - 1; i++) {
-    const dist = pointToSegmentDistance(click, waypoints[i], waypoints[i + 1]);
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestIndex = i + 1;
+/**
+ * Finds where to insert a via-waypoint for a click on the drawn route.
+ * `segmentIndex` is the clicked segment of `geometry` (by start index). Each
+ * waypoint is matched to its nearest route vertex, in travel order, to tell
+ * which leg that segment belongs to.
+ */
+export function insertIndexOnRoute(
+  waypoints: LatLng[],
+  geometry: [number, number][],
+  segmentIndex: number,
+): number {
+  let vertex = 0;
+  for (let w = 1; w < waypoints.length - 1; w++) {
+    let bestDist = Infinity;
+    for (let v = vertex; v < geometry.length; v++) {
+      const dist = haversineM(waypoints[w], { lat: geometry[v][0], lng: geometry[v][1] });
+      if (dist < bestDist) {
+        bestDist = dist;
+        vertex = v;
+      }
     }
+    if (segmentIndex < vertex) return w;
   }
-  return bestIndex;
-}
-
-function pointToSegmentDistance(p: LatLng, a: LatLng, b: LatLng): number {
-  const ax = a.lng, ay = a.lat;
-  const bx = b.lng, by = b.lat;
-  const px = p.lng, py = p.lat;
-  const dx = bx - ax, dy = by - ay;
-  const lengthSq = dx * dx + dy * dy;
-  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq));
-  const projX = ax + t * dx;
-  const projY = ay + t * dy;
-  return Math.hypot(px - projX, py - projY);
+  return waypoints.length - 1;
 }
