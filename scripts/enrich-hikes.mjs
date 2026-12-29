@@ -16,7 +16,7 @@ import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ORS_API_KEY = process.env.ORS_API_KEY;
-const ORS_URL = "https://api.openrouteservice.org/v2/directions/foot-hiking/geojson";
+const ORS_URL = "https://api.heigit.org/openrouteservice/v2/directions/foot-hiking/geojson";
 
 if (!ORS_API_KEY) {
   console.error("Set ORS_API_KEY in the environment first (see README).");

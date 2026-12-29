@@ -4,7 +4,7 @@
  * (vite.config.ts, local `npm run dev`) so the ORS key never reaches the
  * browser in either environment.
  */
-const ORS_BASE_URL = "https://api.openrouteservice.org/v2/directions";
+const ORS_BASE_URL = "https://api.heigit.org/openrouteservice/v2/directions";
 const ORS_TIMEOUT_MS = 10_000;
 
 // Allowlist: prevents the client-supplied `profile` field from being used to
@@ -56,7 +56,9 @@ export async function proxyOrsRequest(apiKey: string | undefined, requestBody: u
   }
   const resolvedProfile = typeof profile === "string" && ALLOWED_PROFILES.has(profile) ? profile : DEFAULT_PROFILE;
 
-  let res: Response;
+  // Failures are logged by status/name only: a fetch error message can contain
+  // the Authorization header value.
+  let res: Response | undefined;
   let body: unknown;
   try {
     res = await fetch(`${ORS_BASE_URL}/${resolvedProfile}/geojson`, {
@@ -72,6 +74,11 @@ export async function proxyOrsRequest(apiKey: string | undefined, requestBody: u
     });
     body = await res.json();
   } catch (err) {
+    console.error(
+      res
+        ? `ORS sent an unreadable response (HTTP ${res.status})`
+        : `ORS request failed (${err instanceof Error ? err.name : "unknown"})`,
+    );
     if (err instanceof Error && err.name === "TimeoutError") {
       return errorResult(504, "OpenRouteService antwortet nicht. Bitte später erneut versuchen.");
     }
@@ -80,6 +87,7 @@ export async function proxyOrsRequest(apiKey: string | undefined, requestBody: u
 
   // Key/quota problems are ours, not the visitor's: don't leak ORS's wording.
   if (res.status === 401 || res.status === 403) {
+    console.error(`ORS rejected the API key or its quota (HTTP ${res.status})`);
     return errorResult(502, "OpenRouteService hat die Anfrage abgelehnt.");
   }
   return { status: res.status, body };
