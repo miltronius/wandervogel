@@ -1,5 +1,6 @@
 import type { Hike } from "../types";
 import { POI_CFG, RUHE } from "../data/hikes";
+import { formatHours } from "../lib/format";
 import { gmaps, swisstopoUrl } from "../lib/geo";
 import RuheGauge from "./RuheGauge";
 import ElevationChart from "./ElevationChart";
@@ -29,11 +30,19 @@ export default function DetailPanel({ hike, onBack, onPoiClick }: DetailPanelPro
       </div>
 
       <div className="relative z-[1] flex-1 overflow-y-auto p-[16px_20px_26px]">
-        <div className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line">
-          <Stat k="Dauer" v={hike.time} unit="h" />
+        <div className="mb-2 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line">
+          <Stat k="Dauer" v={formatHours(hike.time)} unit="h" />
           <Stat k="Distanz" v={hike.dist} unit="km" />
           <Stat k="Aufstieg" v={hike.asc} unit="m ↗" />
           <Stat k="SAC-Grad" v={hike.diff.g} unit={hike.diff.label} />
+        </div>
+        <div className="mb-4 text-[11px] leading-[1.5] text-muted">
+          Dauer, Distanz & Aufstieg:{" "}
+          <a className="text-glacier hover:underline" target="_blank" rel="noopener" href={hike.source.url}>
+            {hike.source.label} ↗
+          </a>
+          <br />
+          Route: © OpenStreetMap-Mitwirkende · Höhen: © swisstopo
         </div>
 
         <div className="mb-4 flex items-center gap-[9px] rounded-[10px] border border-line bg-panel-2 p-[13px]">

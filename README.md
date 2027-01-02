@@ -48,18 +48,17 @@ That counter is kept per serverless instance and the `Origin` header can be
 forged outside a browser, so for a hard limit add a rate-limit rule for
 `/api/route` in Vercel (Project → Firewall).
 
-### Enriching the curated hikes with real trail data
+### Routes of the curated hikes
 
-`scripts/enrich-hikes.mjs` re-routes the 9 curated hikes in
-`src/data/hikes.ts` (whose `route` arrays started out as rough straight-line
-guesses) through the same ORS profile, so Discover also shows real,
-trail-snapped distances/ascent. Run once you have a key:
+`src/data/hikes.ts` holds the texts and the published duration, distance and
+ascent of each hike, with a link to the source. Route lines and elevation
+profiles are generated from the waypoints in `scripts/hike-waypoints.json`:
 
 ```sh
-ORS_API_KEY=your-key-here node scripts/enrich-hikes.mjs
+node scripts/build-hike-routes.mjs            # build and write all hikes
+node scripts/build-hike-routes.mjs gantrisch  # only check one hike
 ```
 
-It prints a before/after report per hike; the real numbers then get merged
-into `hikes.ts` by hand (some alpine routes have off-trail sections ORS can't
-match, which need a manual `routeNotice` caveat rather than a silent
-overwrite).
+Trails come from OpenStreetMap, elevations from swisstopo; no API key is
+needed. The script compares each route with the published distance and highest
+point and writes nothing if one of them is clearly off.
