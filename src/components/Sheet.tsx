@@ -234,8 +234,9 @@ export default function Sheet({
             <b className="text-muted">Karten:</b> © swisstopo (Landeskarte,
             Relief, Luftbild) · <b className="text-muted">Wege:</b> offizielles
             Wanderwegnetz swisstopo &amp; SchweizMobil/ASTRA — live als Layer
-            einblendbar. Dauer, Höhenmeter und Ruhe-Index sind kuratierte
-            Schätzungen; vor der Tour Verhältnisse &amp; Fahrplan prüfen.
+            einblendbar. Dauer, Distanz und Höhenmeter stammen aus der je Tour
+            verlinkten Quelle, der Ruhe-Index ist eine Schätzung; vor der Tour
+            Verhältnisse &amp; Fahrplan prüfen.
           </div>
 
           {selectedHike && (

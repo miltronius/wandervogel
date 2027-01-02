@@ -1,0 +1,107 @@
+{
+  "tanzboedeli": {
+    "published": { "distKm": 12.8, "ascentM": 1250, "maxM": 2017 },
+    "via": [
+      ["Stechelberg, Hotel", 46.54554, 7.90239],
+      ["Sichellauenen", 46.53947, 7.90681],
+      ["Trachsellauenen", 46.52767, 7.90322],
+      ["Berghotel Obersteinberg", 46.51796, 7.88561],
+      ["Busenbrand", 46.5327, 7.88976],
+      ["Stechelberg, Hotel", 46.54554, 7.90239]
+    ]
+  },
+  "creuxduvan": {
+    "published": { "distKm": 14.2, "ascentM": 772, "maxM": 1464 },
+    "via": [
+      ["Noiraigue, gare", 46.95508, 6.72214],
+      ["Les Oeillons", 46.94576, 6.71696],
+      ["Le Soliat", 46.92867, 6.72477],
+      ["La Grand-Vy", 46.93438, 6.74174],
+      ["Pré au Favre", 46.93712, 6.75518],
+      ["Fontaine Froide", 46.93624, 6.72468],
+      ["Ferme Robert", 46.9429, 6.73641],
+      ["Noiraigue, gare", 46.95508, 6.72214]
+    ]
+  },
+  "gantrisch": {
+    "published": { "distKm": 8.75, "ascentM": 509, "maxM": 2033 },
+    "via": [
+      ["Gurnigel, Wasserscheide", 46.72646, 7.44136],
+      ["Obernünenen", 46.71251, 7.456],
+      ["Leiterepass", 46.70477, 7.458],
+      ["Morgetepass", 46.69942, 7.44048],
+      ["Gantrischseeli", 46.71167, 7.43992],
+      ["Gurnigel, Wasserscheide", 46.72646, 7.44136]
+    ]
+  },
+  "schrattenflue": {
+    "published": { "distKm": 14.2, "ascentM": 1095, "maxM": 2092 },
+    "via": [
+      ["Salwideli", 46.81373, 7.99602],
+      ["Schlund", 46.82701, 7.98178],
+      ["Silwänge", 46.8338, 7.97521],
+      ["Hengst", 46.83406, 7.95752],
+      ["Schibegütsch", 46.81401, 7.94782],
+      ["Ober Wisstanne", 46.81345, 7.96953],
+      ["Schneeberg", 46.8111, 7.9785],
+      ["Salwideli", 46.81373, 7.99602]
+    ]
+  },
+  "augstmatthorn": {
+    "published": { "distKm": 16.0, "ascentM": 889, "maxM": 2136 },
+    "via": [
+      ["Harderkulm, Bergstation", 46.69828, 7.85489],
+      ["Roteflue", 46.71621, 7.87932],
+      ["Horetegg", 46.7318, 7.9159],
+      ["Suggiture", 46.73489, 7.92082],
+      ["Augstmatthorn", 46.74226, 7.92861],
+      ["Lombachalp", 46.74435, 7.90755],
+      ["Habkern, Post", 46.72721, 7.86478]
+    ]
+  },
+  "murgseen": {
+    "published": { "distKm": 11.5, "ascentM": 622, "maxM": 1820 },
+    "via": [
+      ["Merlen, Parkplatz", 47.06866, 9.19818],
+      ["Mornen", 47.05626, 9.19948],
+      ["Guflen", 47.04229, 9.17709],
+      ["Murgseehütte", 47.03902, 9.15732],
+      ["Guflen", 47.04229, 9.17709],
+      ["Mornen", 47.05626, 9.19948],
+      ["Merlen, Parkplatz", 47.06866, 9.19818]
+    ]
+  },
+  "binntal": {
+    "published": { "distKm": 13.0, "ascentM": 86, "maxM": 1405 },
+    "via": [
+      ["Binn, Dorf", 46.36402, 8.18402],
+      ["Twingischlucht", 46.36745, 8.15892],
+      ["Römerbrücke", 46.37172, 8.1519],
+      ["Hockmatta", 46.37923, 8.13561],
+      ["Viertel", 46.37412, 8.11222],
+      ["Grengiols, oberer Dorfrand", 46.37269, 8.09315],
+      ["Oberhalb Betten Talstation", 46.37018, 8.08562],
+      ["Betten Talstation", 46.37141, 8.077]
+    ]
+  },
+  "seebergsee": {
+    "published": { "distKm": 20.1, "ascentM": 1193, "maxM": 2069 },
+    "via": [
+      ["Senggiweid (Grimmialp)", 46.5635, 7.47752],
+      ["Alpetli", 46.5556, 7.4543],
+      ["Stiereberg", 46.56636, 7.4409],
+      ["Seebergsee", 46.57751, 7.4433],
+      ["Senggiweid (Grimmialp)", 46.5635, 7.47752]
+    ]
+  },
+  "gemmi": {
+    "published": { "distKm": 9.3, "ascentM": null, "maxM": 2502 },
+    "via": [
+      ["Gemmipass, Bergstation", 46.39817, 7.61701],
+      ["Lämmerenboden", 46.39552, 7.59263],
+      ["Lämmerenhütte", 46.40029, 7.57451],
+      ["Lämmerendalu, linkes Ufer", 46.39796, 7.60102],
+      ["Gemmipass, Bergstation", 46.39817, 7.61701]
+    ]
+  }
+}

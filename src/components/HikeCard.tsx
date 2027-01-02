@@ -1,6 +1,7 @@
 import type { Hike } from "../types";
 import { RUHE } from "../data/hikes";
 import { difClass } from "../lib/filters";
+import { formatHours } from "../lib/format";
 import RuheGauge from "./RuheGauge";
 
 interface HikeCardProps {
@@ -46,7 +47,7 @@ export default function HikeCard({ hike, index, active, onSelect, onHoverChange 
       </div>
 
       <div className="mt-[10px] flex gap-[13px] font-mono text-[11px] text-muted">
-        <span><b className="font-bold text-text">{hike.time}</b> h</span>
+        <span><b className="font-bold text-text">{formatHours(hike.time)}</b> h</span>
         <span><b className="font-bold text-text">{hike.dist}</b> km</span>
         <span>↗ <b className="font-bold text-text">{hike.asc}</b> m</span>
       </div>
