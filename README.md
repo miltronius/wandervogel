@@ -62,6 +62,3 @@ node scripts/build-hike-routes.mjs gantrisch  # only check one hike
 Trails come from OpenStreetMap, elevations from swisstopo; no API key is
 needed. The script compares each route with the published distance and highest
 point and writes nothing if one of them is clearly off.
-
-`scripts/enrich-hikes.mjs` and `scripts/merge-enrichment.mjs` are the previous
-OpenRouteService workflow and no longer match the data files.
