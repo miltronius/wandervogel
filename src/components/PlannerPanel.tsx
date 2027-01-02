@@ -227,7 +227,7 @@ export default function PlannerPanel({
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line">
             <Stat k="Distanz" v={formatKm(stats.distanceM)} unit="km" />
             <Stat
-              k="Dauer (Schätzung)"
+              k="Dauer ohne Pausen"
               v={formatMin(stats.durationEstimateMin)}
               unit=""
             />

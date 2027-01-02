@@ -121,7 +121,7 @@ export default function App() {
                 distanceM: r.value.distanceM,
                 ascentM: r.value.ascentM,
                 descentM: r.value.descentM,
-                durationEstimateMin: estimateHikingMinutes(r.value.distanceM, r.value.ascentM, r.value.descentM),
+                durationEstimateMin: estimateHikingMinutes(r.value.elevationProfile),
               },
             });
           }
