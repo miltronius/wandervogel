@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { estimateHikingMinutes } from "../lib/hikeEstimate";
 import type { PlannedHike } from "../types";
 
 const STORAGE_KEY = "wandervogel.plannedHikes.v1";
@@ -6,7 +7,13 @@ const STORAGE_KEY = "wandervogel.plannedHikes.v1";
 function load(): PlannedHike[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as PlannedHike[]) : [];
+    const plans = raw ? (JSON.parse(raw) as PlannedHike[]) : [];
+    // Plans saved before the formula changed still carry the old duration.
+    return plans.map((plan) =>
+      plan.elevationProfile?.length > 1
+        ? { ...plan, stats: { ...plan.stats, durationEstimateMin: estimateHikingMinutes(plan.elevationProfile) } }
+        : plan,
+    );
   } catch {
     return [];
   }
